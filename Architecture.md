@@ -61,7 +61,8 @@ GitHub Pages, built and published by CI from `main`. No server, no secrets, no a
 
 ## Open questions
 
-- Engine stack, decided by measurement (issue #2), not by preference.
+- Engine stack: **Rust → WASM, bit-packed**, chosen by measurement (ADR 0004). TypeScript `u8` is the
+  reference floor, not the fast path. The full sweep is 6 minutes at 64² and about 7 hours at 512².
 - Whether the atlas ships one colouring per load or streams extra metric layers.
 - How embeddings fit the page-weight budget: quantisation or subsample.
 - Site framework: the atlas is canvas-first, so a framework may buy little.
