@@ -28,8 +28,9 @@ learns rules by gradient descent (Forge) or decides Turing machines with certifi
 
 ## Status
 
-Pre-implementation. Repository foundations, docs, backlog and the project board exist; the engine spike
-is the next decision. See the issue tracker for the live queue.
+Running. The packed Rust engine steps B3/S23 in the browser from `?rule=B3/S23&seed=1`, the
+engine stack is settled (ADR 0004), and the atlas itself is the next build. See the issue tracker
+for the live queue. See the issue tracker for the live queue.
 
 ## Scope in one line
 
