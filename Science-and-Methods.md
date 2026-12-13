@@ -3,6 +3,10 @@
 The point of this project is not to show pretty patterns. It is to show the machinery that tells
 patterns apart, and to be straight about where that machinery disagrees.
 
+Canonical reference:
+[`docs/methods.md`](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/methods.md) — every
+constant, tolerance and citation the code relies on.
+
 ## The map: life-like rule space
 
 A life-like rule is a birth set plus a survival set: `B3/S23` is Conway Life. The family has
@@ -45,7 +49,9 @@ surprise of that state. Low inside domains, high at particles.
 
 HashLife stores the universe as a canonical quadtree and caches each node's future. Identical
 subpatterns are computed once, so repetitive patterns advance astronomically far per second. Chaotic
-soups do not, and that asymmetry is part of the exhibit.
+soups do not, and that asymmetry is part of the exhibit. The committed bench record and its node
+counts are in
+[`docs/performance.md`](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/performance.md#hashlife-m3).
 
 ## Noise
 

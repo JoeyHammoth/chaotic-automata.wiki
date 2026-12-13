@@ -1,68 +1,82 @@
 # Architecture
 
-**Status: proposal.** The design document's architecture sections (4–7) are absent from the file; this
-page is the working sketch until they are written. It is subordinate to the decision records in
-`docs/adr/`.
+The short canonical summary is
+[`docs/architecture.md`](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/architecture.md);
+the decisions are the
+[ADRs](https://github.com/JoeyHammoth/chaotic-automata/tree/main/docs/adr). This page is the tour.
 
 ## Three layers, one truth
 
 ```text
-pipeline (Python)            data products              site (TypeScript)
-rules, metrics, sweeps  ──►  *.bin, tile pyramid  ──►  atlas · inspector ·
-bootstrap CIs, embeddings     (versioned)              hashlife · stress lab
-        ▲                                                    │
+pipeline (Python)            committed products            site (TypeScript)
+rules, metrics, sweeps  ──►  products/{atlas,noise,...} ──►  atlas · inspector ·
+bootstrap CIs, fits          (versioned)                     hashlife · stress ·
+        ▲                                                    verifier · heritage
         └────────────── engines (Rust → WASM) ◄───────────────┘
                         shared by both sides
 ```
 
-## Layers
+**Engines.** Discrete simulation lives in Rust crates compiled to `wasm32`, with a pure-CPU
+TypeScript fallback for environments without WASM. Every engine has an independent reference
+(ADR 2). A tier may change speed only; deterministic rules must agree bit-for-bit.
 
-**Engines.** Discrete simulation in Rust compiled to WebAssembly, with a TypeScript CPU fallback for
-environments without WASM. Continuous rules (Lenia-lite) run on WebGPU with a CPU fallback. Every
-engine has an independent reference implementation (ADR 0002).
+**Pipeline.** Python owns the offline sweep, metrics, uncertainty estimates and the heritage fits. It
+writes immutable data products plus the golden files that pin them. `python -m
+computation_atlas.sharded` cuts a long sweep into bands and resumes only bands that fail their
+fingerprint.
 
-**Pipeline.** Python owns the offline sweep, metrics, uncertainty estimates and the embedding job. It
-writes immutable data products plus the golden files that pin them.
+**Site.** TypeScript owns interaction, rendering and export. It reads published classifications
+rather than computing them, and simulates only for live views. The site framework is hand-written
+TypeScript plus Vite: the pages are canvas-first, and a framework would buy little (ADR 1 records
+the static, serverless constraint).
 
-**Site.** TypeScript owns interaction, rendering and export. It reads published classifications rather
-than computing them, and simulates only for live views.
+## Committed products
 
-## Data products
+The site reads exactly what is in `products/`; it never transforms a product, so a page and the
+committed bytes agree.
 
-| Artefact | Contents | Approx. size |
+| Folder | Contents | Read by |
 |---|---|---|
-| `lifelike_metrics.bin` | 512×512×~16 metrics, fp16 | ~8 MB |
-| `lifelike_classes.bin` | per-pixel labels + agreement score | <1 MB |
-| `lifelike_embed2d.bin` | 2D layout coordinates, fp16 | ~1 MB |
-| `lifelike_embed_vec.bin` | compact vectors | 8–33 MB |
-| `tiles/{z}/{x}/{y}.webp` | colouring pyramid | tens of MB |
-
-Rollout thumbnails are not shipped: they are simulated on demand in milliseconds.
+| `atlas/` | class and metric layers, tile pyramid, landmark space, manifest | Atlas |
+| `sample/` | 64×64 sample metrics, classes, rules and manifest | limitations and tests |
+| `inspector/` | `panel.json`: domains, particles and per-rule claims | Inspector |
+| `noise/` | four survival levels and their manifest | Atlas noise overlay |
+| `stress/` | `panel.json`: Toom, Domany–Kinzel and the tower | Stress Lab |
+| `verifier/` | manifest plus the cryptid decade-ladder | Verifier |
+| `heritage/` | avalanche counts and both fits | Heritage |
 
 ## The URL is the state
 
-Rule, seed, metric, zoom and open instrument all live in the query string. That is why export is a
-link plus a version hash rather than a screenshot, and why a figure can be reproduced later.
+Rule, seed, metric, zoom and the open instrument live in the query string. That is why export is a
+link plus a version hash rather than a screenshot, and why a figure can be reproduced later. A
+malformed URL produces a visible message, never a blank canvas.
 
 ## Runtime tiers
 
 | Tier | Provides | Fallback |
 |---|---|---|
-| WebGPU | Lenia-lite, large-grid stepping, overlays | WASM |
 | WASM | discrete rules, HashLife, deciders | TypeScript CPU |
 | CPU | correctness floor, slower | — |
 
-A tier changes speed, never output. Deterministic rules must agree bit-for-bit across tiers; if they
-do not, that is a bug.
+A WebGPU tier is part of the design for continuous rules; the shipped instruments are discrete and
+run on WASM or the CPU floor.
 
 ## Deployment
 
-GitHub Pages, built and published by CI from `main`. No server, no secrets, no analytics.
+GitHub Pages, built and published by CI from `main`. No server, no runtime secrets, no analytics
+(ADR 1). The Pages workflow builds exactly what CI tests, under the project sub-path.
 
-## Open questions
+## Decisions on record
 
-- Engine stack: **Rust → WASM, bit-packed**, chosen by measurement (ADR 0004). TypeScript `u8` is the
-  reference floor, not the fast path. The full sweep is 6 minutes at 64² and about 7 hours at 512².
-- Whether the atlas ships one colouring per load or streams extra metric layers.
-- How embeddings fit the page-weight budget: quantisation or subsample.
-- Site framework: the atlas is canvas-first, so a framework may buy little.
+- [ADR 1](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0001-static-serverless-client-side.md):
+  static, serverless, client-side compute.
+- [ADR 2](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0002-two-implementations-differential-testing.md):
+  two implementations, differential testing, no borrowed engines.
+- [ADR 3](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0003-undecided-first-class-outcome.md):
+  undecided is a first-class outcome.
+- [ADR 4](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0004-engine-stack.md):
+  Rust compiled to WASM, stepping bit-packed grids.
+- [ADR 5](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0005-signature-module-verifier.md):
+  the signature module is the Verifier.
+- [ADR 6](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/adr/0006-sandpile-engine.md):
+  the sandpile kernel in its own crate, with the numpy lab as the reference.

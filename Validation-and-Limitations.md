@@ -1,15 +1,20 @@
 # Validation and limitations
 
+Canonical reference:
+[`docs/limitations.md`](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/limitations.md).
+The tests that enforce these claims live in `tests/` and `crates/`; a claim with no test or citation
+is a placeholder, not a result.
+
 ## Validation targets
 
 | Module | Target | Source |
 |---|---|---|
 | Atlas | Life still lifes, gliders and periods reproduce | standard Life results |
-| Atlas | HighLife, Seeds and Day & Night land in their expected regions | qualitative, stated in the doc |
+| Atlas | HighLife, Seeds and Day & Night land in their expected regions | qualitative, stated in the design |
 | Atlas | metric pipeline deterministic given seeds | golden file |
 | Inspector | rule 90 reproduces Pascal's triangle mod 2 | binomial parity |
 | Inspector | rule 18 recovers `(0Σ)*` | Hanson & Crutchfield |
-| Inspector | rule 110 ether and glider periods | Cook (2004) — still to be pinned |
+| Inspector | rule 110 ether and glider periods | Cook (2004) |
 | Inspector | shuffled-time nulls produce no spurious particles | stated false-positive rate |
 | HashLife | bit-exact against the naive stepper | differential test |
 | HashLife | known patterns at fixed generations | Golly as a black-box oracle |
@@ -18,7 +23,7 @@
 | Verifier | `S(2)=6`, `S(3)=21`, `S(4)=107` | exhaustive search |
 | Verifier | BB(5) champion halts after 47,176,870 steps | bbchallenge |
 | Verifier | certificates pass the checker, mutations fail | mutation testing |
-| Forge | hardened circuit matches hard forward pass; Life recovered on all 512 neighbourhoods | DiffLogic CA |
+| Heritage | least-squares and maximum-likelihood fits on the same counts | Hurwitz-zeta MLE, bootstrap |
 
 ## What is quoted rather than proved
 
@@ -27,21 +32,27 @@
 - Toom's threshold result is quoted; the app measures finite-lattice behaviour.
 - The hierarchical error-correction visualiser is a pedagogical analogue of Gács's construction, not
   the construction.
+- Critical exponents are quoted values; the fits are this project's measurements and can miss.
 
 ## Known limitations
 
-**Scope.** Inspector is 1D radius 1–2 only. One signature module, not both. Two rule families are
+**Scope.** The Inspector is 1D radius 1–2 only. One signature module, not both. Two rule families are
 exhaustive; the rest are sampled.
 
 **Measurement.** Cap-hitting runs are undecided. Critical exponents are finite-size-sensitive.
 Compression complexity is a codec-dependent proxy. Damage rates can be inflated by chance
 resynchronisation. All of these are displayed, not buried.
 
-**Coverage.** No rollout videos are shipped. Embeddings may be a documented subsample. Text-to-rule
-search is precomputed for a prompt list. Tiers change speed only, never output.
+**Coverage.** No rollout videos are shipped. Embeddings may be a documented subsample. Tiers change
+speed only, never output.
 
 **Knowledge.** Open problems are shown as open: rule 30's missing decomposition, the BB(5) cryptids
 that reduce to open mathematics. Published constants are quoted and sourced; unverified ones are
 marked as placeholders in `docs/methods.md`.
+
+**Performance.** The load and frame numbers are headless Chrome on software rasterisation, not a GPU
+laptop. LCP describes the header text, because a canvas is not an LCP candidate; the map's own
+readiness is timed separately. See
+[`docs/performance.md`](https://github.com/JoeyHammoth/chaotic-automata/blob/main/docs/performance.md).
 
 **Data.** No accounts, no analytics, no user data.
