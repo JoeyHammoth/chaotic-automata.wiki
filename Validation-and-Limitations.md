@@ -37,14 +37,17 @@ is a placeholder, not a result.
 ## Known limitations
 
 **Scope.** The Inspector is 1D radius 1–2 only. One signature module, not both. Two rule families are
-exhaustive; the rest are sampled.
+exhaustive; the rest are sampled. Its panel ships rules 18, 30, 36 and 110 at fixed windows;
+rule 110's glider tracks and meetings are proximity events, not a collision classification.
 
 **Measurement.** Cap-hitting runs are undecided. Critical exponents are finite-size-sensitive.
 Compression complexity is a codec-dependent proxy. Damage rates can be inflated by chance
 resynchronisation. All of these are displayed, not buried.
 
-**Coverage.** No rollout videos are shipped. Embeddings are decided as a GPU job (#213), with no CPU
-subsample; none has shipped yet. Tiers change speed only, never output.
+**Coverage.** No rollout videos are shipped. Embeddings ship as a GPU product (#222) for all
+262,144 rules, with no CPU subsample; the atlas does not read it yet and its weight is in
+`docs/performance.md`. They are one filmstrip and one seed per rule, and a PCA layout keeps only
+the stated share of variance. Tiers change speed only, never output.
 
 **Knowledge.** Open problems are shown as open: rule 30's missing decomposition, the BB(5) cryptids
 that reduce to open mathematics. Published constants are quoted and sourced. The Antihydra machine string and the OTCA metapixel

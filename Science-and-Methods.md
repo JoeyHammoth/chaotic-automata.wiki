@@ -41,6 +41,21 @@ collisions are their interactions. In rule 18 every other site is zero — the s
 and the particles perform a random walk. Rule 110 has an ether background with gliders. Rule 30 has
 no known domain decomposition, and the project says exactly that.
 
+The Inspector's rule 110 panel measures the ether domain (14 cells by 7 steps, drifting 4 cells per
+step), tests the A–F glider periods by repeat on a 16-cell window, links same-type detections into
+tracks, and records end-to-start meetings between different glider types. It names no collision
+outcome and leaves G and H unclaimed.
+
+The embedding product (#222) renders an 8-frame 64×64 filmstrip per Life-like rule, embeds it
+with OpenAI CLIP ViT-B/32 on a GPU, reduces the 512-d vector to 2D with PCA and to a 16-d vector
+for similarity search, and precomputes top-20 rules for 12 text prompts. The manifest names the
+model revision, seed, GPU and wall-clock cost; the atlas does not read it yet.
+
+The M6 compiler begins from a cyclic tag system: each step reads and deletes the first dataword bit,
+appends the production under a cursor on a 1 and nothing on a 0, and advances the cursor every step.
+Its empty dataword is halting; a run stopped at a step cap is undecided. That reference trace is
+what a Rule 110 decoder will be checked against.
+
 Local causal states find the same structure without being told the domains: cluster cells whose past
 light cones induce the same distribution over futures, then read local statistical complexity as the
 surprise of that state. Low inside domains, high at particles.
